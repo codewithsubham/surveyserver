@@ -3,6 +3,7 @@ package auth
 import (
 	"fmt"
 	"net/http"
+	middleware "surveyserver/internal"
 	"surveyserver/internal/database"
 	validators "surveyserver/internal/domain/auth/validator"
 	"surveyserver/internal/domain/utils"
@@ -28,6 +29,7 @@ func Success(c *gin.Context, data interface{}, message string) {
 }
 
 func RegisterAuthRoutes(router *gin.Engine) {
+	router.Use(middleware.CORSMiddleware())
 	router.POST("/login", Login)
 	router.POST("/register", Register)
 }
@@ -45,7 +47,7 @@ func Login(c *gin.Context) {
 	result := database.GetDB().Where("email = ?", loginRequest.Email).First(&user)
 	if result.Error != nil {
 		if result.Error == gorm.ErrRecordNotFound {
-			Error(c, http.StatusUnauthorized, "Invalid email or password")
+			Error(c, http.StatusBadRequest, "Invalid email or password")
 			return
 		}
 		Error(c, http.StatusInternalServerError, "Failed to login")
@@ -54,7 +56,7 @@ func Login(c *gin.Context) {
 
 	// Verify password
 	if !utils.CheckPasswordHash(loginRequest.Password, user.Password) {
-		Error(c, http.StatusUnauthorized, "Invalid email or password")
+		Error(c, http.StatusBadRequest, "Invalid email or password")
 		return
 	}
 
