@@ -13,6 +13,10 @@ type RegisterRequest struct {
 	Role     Role   `json:"role" binding:"required,oneof=admin superadmin panalist client"`
 }
 
+type RefreshTokenRequest struct {
+	RefreshToken string `json:"refresh_token" binding:"required"`
+}
+
 type Role string
 
 const (
@@ -28,6 +32,16 @@ type User struct {
 	Email     string `gorm:"unique"`
 	Password  string `gorm:"not null"`
 	Role      Role   `gorm:"type:varchar(255);default:client"`
+	CreatedAt time.Time
+	UpdatedAt time.Time
+}
+
+type RefreshToken struct {
+	ID        uint      `gorm:"primaryKey"`
+	Token     string    `gorm:"uniqueIndex;not null"`
+	UserID    uint      `gorm:"not null;index"`
+	ExpiresAt time.Time `gorm:"not null"`
+	IsRevoked bool      `gorm:"default:false"`
 	CreatedAt time.Time
 	UpdatedAt time.Time
 }
